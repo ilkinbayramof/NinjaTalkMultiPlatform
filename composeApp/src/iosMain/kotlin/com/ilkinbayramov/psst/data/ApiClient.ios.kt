@@ -1,5 +1,6 @@
 package com.ilkinbayramov.psst.data
 
 actual fun getPlatformBaseUrl(): String {
-    return "http://localhost:8080" // iOS simulator localhost
+    // Keep in step with AppConfig.ios.kt - both are used.
+    return "https://api.psstapp.app"
 }

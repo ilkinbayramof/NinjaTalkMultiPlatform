@@ -1,5 +1,7 @@
 package com.ilkinbayramov.psst.utils
 
 actual object AppConfig {
-    actual val BASE_URL: String = "http://localhost:8080" // iOS Simulator localhost
+    // Production backend. For local work swap in "http://localhost:8080" (the simulator shares
+    // this machine's loopback).
+    actual val BASE_URL: String = "https://api.psstapp.app"
 }

@@ -8,6 +8,7 @@ import com.ilkinbayramov.psst.data.dto.LoginRequest
 import com.ilkinbayramov.psst.data.dto.RegisterRequest
 import io.ktor.client.call.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
 
 class AuthRepository {
@@ -39,8 +40,7 @@ class AuthRepository {
             // Read the server's own message instead of letting the body parse blow up, so
             // "Username already taken" actually reaches the user
             if (!response.status.isSuccess()) {
-                val error: ErrorResponse = response.body()
-                return Result.failure(Exception(error.message))
+                return Result.failure(Exception(response.errorMessage()))
             }
 
             Result.success(response.body<AuthResponse>())
@@ -52,18 +52,34 @@ class AuthRepository {
     suspend fun login(email: String, password: String): Result<AuthResponse> {
         return try {
             val response =
-                    client
-                            .post("$baseUrl/api/auth/login") {
-                                contentType(ContentType.Application.Json)
-                                setBody(LoginRequest(email = email, password = password))
-                            }
-                            .body<AuthResponse>()
+                    client.post("$baseUrl/api/auth/login") {
+                        contentType(ContentType.Application.Json)
+                        setBody(LoginRequest(email = email, password = password))
+                    }
 
-            Result.success(response)
+            // Same reason as register: a failed login returns an ErrorResponse, and parsing that
+            // as an AuthResponse surfaces "Fields [token, userId, email] are required" instead of
+            // the actual reason.
+            if (!response.status.isSuccess()) {
+                return Result.failure(Exception(response.errorMessage()))
+            }
+
+            Result.success(response.body<AuthResponse>())
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
+
+    /** The server's own message, or a readable fallback if the body is not an ErrorResponse. */
+    private suspend fun HttpResponse.errorMessage(): String =
+            try {
+                body<ErrorResponse>().message
+            } catch (e: Exception) {
+                when (status) {
+                    HttpStatusCode.Unauthorized -> "E-poçt və ya parol yanlışdır"
+                    else -> "Xəta baş verdi (${status.value})"
+                }
+            }
 
     suspend fun forgotPassword(email: String): Result<Unit> {
         return try {
