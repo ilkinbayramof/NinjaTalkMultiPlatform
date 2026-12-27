@@ -139,7 +139,9 @@ fun MainRoute(onLogout: () -> Unit = {}) {
                 }
             }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        // The bottom bar already covers the navigation bar inset, so consume it here;
+        // otherwise each screen's own Scaffold adds it a second time
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             when {
                 currentConversationId != null -> {
                     InboxScreen(
@@ -228,6 +230,8 @@ private fun BottomBar(
             modifier =
                     Modifier.fillMaxWidth()
                             .background(NinjaBackground)
+                            // Keep the tabs above the system navigation buttons
+                            .navigationBarsPadding()
                             .height(58.dp)
                             .padding(horizontal = 16.dp)
     ) {

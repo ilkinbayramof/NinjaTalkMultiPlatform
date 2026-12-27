@@ -185,6 +185,7 @@ fun InboxScreen(
                         Row(
                                 modifier =
                                         Modifier.fillMaxWidth()
+                                                .navigationBarsPadding()
                                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
@@ -217,7 +218,7 @@ fun InboxScreen(
                         }
                     } else {
                         // Normal message input
-                        Column {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
                         Row(
                                 modifier =
                                         Modifier.fillMaxWidth()
