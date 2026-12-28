@@ -3,6 +3,7 @@ package com.ilkinbayramov.psst.presentation.auth.login
 import androidx.lifecycle.viewModelScope
 import com.ilkinbayramov.psst.core.mvi.MviViewModel
 import com.ilkinbayramov.psst.data.TokenManager
+import com.ilkinbayramov.psst.data.repository.AccountSuspendedException
 import com.ilkinbayramov.psst.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
@@ -77,7 +78,13 @@ class LoginViewModel(private val authRepository: AuthRepository) :
                     .onFailure { error ->
                         setState { copy(isLoading = false) }
                         sendEffect {
-                            LoginUiEffect.ShowErrorMessage(error.message ?: "Giriş başarısız oldu")
+                            if (error is AccountSuspendedException) {
+                                LoginUiEffect.ShowAccountSuspended
+                            } else {
+                                LoginUiEffect.ShowErrorMessage(
+                                        error.message ?: "Giriş başarısız oldu"
+                                )
+                            }
                         }
                     }
         }

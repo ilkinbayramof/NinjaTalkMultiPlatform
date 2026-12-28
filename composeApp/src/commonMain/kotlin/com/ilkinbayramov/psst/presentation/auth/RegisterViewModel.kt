@@ -4,7 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.ilkinbayramov.psst.core.mvi.MviViewModel
 import com.ilkinbayramov.psst.data.TokenManager
 import com.ilkinbayramov.psst.data.repository.AuthRepository
+import com.ilkinbayramov.psst.utils.AgeRule
+import com.ilkinbayramov.psst.utils.today
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 class RegisterViewModel(private val authRepository: AuthRepository) :
         MviViewModel<RegisterUiEvent, RegisterUiState, RegisterUiEffect>(
@@ -12,6 +15,15 @@ class RegisterViewModel(private val authRepository: AuthRepository) :
         ) {
 
     private val tokenManager = TokenManager()
+
+    init {
+        viewModelScope.launch {
+            val blockedUntil = tokenManager.getSignUpBlockedUntil()?.let(LocalDate::parse)
+            if (blockedUntil != null && today() < blockedUntil) {
+                setState { copy(isUnderage = true) }
+            }
+        }
+    }
 
     override fun onEvent(event: RegisterUiEvent) {
         when (event) {
@@ -37,7 +49,18 @@ class RegisterViewModel(private val authRepository: AuthRepository) :
 
             // Birth Date
             is RegisterUiEvent.BirthDateSelected -> {
-                setState { copy(birthDate = event.date, birthDateError = null) }
+                setState {
+                    copy(
+                            birthDate = event.date,
+                            birthDateError = null,
+                            isBirthDateNotBelievable = false
+                    )
+                 }
+            }
+
+            // Terms of use
+            is RegisterUiEvent.TermsAcceptedChanged -> {
+                setState { copy(termsAccepted = event.accepted, showTermsError = false) }
             }
 
             // Password visibility
@@ -64,6 +87,7 @@ class RegisterViewModel(private val authRepository: AuthRepository) :
 
     private fun validateAndRegister() {
         val state = uiState.value
+        if (state.isUnderage) return
         var hasError = false
 
         // Email validation
@@ -105,6 +129,30 @@ class RegisterViewModel(private val authRepository: AuthRepository) :
         // Birth Date validation
         if (state.birthDate == null) {
             setState { copy(birthDateError = "Doğum tarihi seçin") }
+            hasError = true
+        } else {
+            when (AgeRule.check(state.birthDate, today())) {
+                AgeRule.Result.ADULT -> Unit
+                AgeRule.Result.NOT_BELIEVABLE -> {
+                    setState { copy(isBirthDateNotBelievable = true) }
+                    hasError = true
+                }
+                AgeRule.Result.UNDERAGE -> {
+                    // Remembered, so picking an older date right away does not get them in
+                    setState { copy(isUnderage = true) }
+                    viewModelScope.launch {
+                        tokenManager.saveSignUpBlockedUntil(
+                                AgeRule.adultOn(state.birthDate).toString()
+                        )
+                    }
+                    return
+                }
+            }
+        }
+
+        // Terms of use
+        if (!state.termsAccepted) {
+            setState { copy(showTermsError = true) }
             hasError = true
         }
 

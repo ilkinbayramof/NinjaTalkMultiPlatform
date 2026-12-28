@@ -1,6 +1,8 @@
 package com.ilkinbayramov.psst.data.repository
 
 import com.ilkinbayramov.psst.data.ApiClient
+import com.ilkinbayramov.psst.data.dto.ReportReason
+import com.ilkinbayramov.psst.data.dto.BlockedUser
 import com.ilkinbayramov.psst.data.dto.User
 import com.ilkinbayramov.psst.utils.TokenManager
 import io.ktor.client.call.*
@@ -173,7 +175,8 @@ class UserRepository {
         }
     }
 
-    suspend fun blockUser(userId: String): Result<Unit> {
+    /** Blocks [userId] in one chat only; see [BlockedUser]. */
+    suspend fun blockUser(userId: String, conversationId: String): Result<Unit> {
         return try {
             val token =
                     com.ilkinbayramov.psst.utils.TokenManager.getToken()
@@ -183,7 +186,12 @@ class UserRepository {
                     client.post("$baseUrl/api/users/block") {
                         header("Authorization", "Bearer $token")
                         contentType(ContentType.Application.Json)
-                        setBody(mapOf("blockedUserId" to userId))
+                        setBody(
+                                mapOf(
+                                        "blockedUserId" to userId,
+                                        "conversationId" to conversationId
+                                )
+                        )
                     }
 
             if (response.status == HttpStatusCode.OK) {
@@ -198,14 +206,49 @@ class UserRepository {
         }
     }
 
-    suspend fun unblockUser(userId: String): Result<Unit> {
+    suspend fun reportUser(
+            userId: String,
+            reason: ReportReason,
+            details: String,
+            conversationId: String
+    ): Result<Unit> {
+        return try {
+            val token =
+                    TokenManager.getToken() ?: return Result.failure(Exception("Not authenticated"))
+
+            val response =
+                    client.post("$baseUrl/api/users/report") {
+                        header("Authorization", "Bearer $token")
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                                mapOf(
+                                        "reportedUserId" to userId,
+                                        "reason" to reason.name,
+                                        "details" to details,
+                                        "conversationId" to conversationId
+                                )
+                        )
+                    }
+
+            if (response.status.isSuccess()) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Failed to report user: ${response.status}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** [id] is either [BlockedUser.id] or the id of the blocked chat. */
+    suspend fun unblock(id: String): Result<Unit> {
         return try {
             val token =
                     com.ilkinbayramov.psst.utils.TokenManager.getToken()
                             ?: return Result.failure(Exception("Not authenticated"))
 
             val response =
-                    client.delete("$baseUrl/api/users/unblock/$userId") {
+                    client.delete("$baseUrl/api/users/unblock/$id") {
                         header("Authorization", "Bearer $token")
                     }
 
@@ -221,7 +264,7 @@ class UserRepository {
         }
     }
 
-    suspend fun getBlockedUsers(): Result<List<User>> {
+    suspend fun getBlockedUsers(): Result<List<BlockedUser>> {
         return try {
             val token =
                     com.ilkinbayramov.psst.utils.TokenManager.getToken()
@@ -233,7 +276,7 @@ class UserRepository {
                     }
 
             if (response.status == HttpStatusCode.OK) {
-                val users: List<User> = response.body()
+                val users: List<BlockedUser> = response.body()
                 Result.success(users)
             } else {
                 val errorBody: Map<String, String> = response.body()
@@ -251,7 +294,6 @@ class UserRepository {
                     TokenManager.getToken() ?: return Result.failure(Exception("Not authenticated"))
 
             println("📤 REPO: Sending FCM token to backend...")
-            println("🔑 REPO: User token: ${token.take(20)}...")
 
             val response =
                     client.post("$baseUrl/api/users/fcm-token") {

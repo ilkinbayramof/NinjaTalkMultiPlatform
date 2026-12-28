@@ -11,6 +11,9 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 
+/** The moderators closed this account. */
+class AccountSuspendedException : Exception("Account suspended")
+
 class AuthRepository {
     private val client = ApiClient.httpClient
     private val baseUrl = ApiClient.getBaseUrl()
@@ -61,6 +64,9 @@ class AuthRepository {
             // as an AuthResponse surfaces "Fields [token, userId, email] are required" instead of
             // the actual reason.
             if (!response.status.isSuccess()) {
+                if (response.errorCode() == "ACCOUNT_SUSPENDED") {
+                    return Result.failure(AccountSuspendedException())
+                }
                 return Result.failure(Exception(response.errorMessage()))
             }
 
@@ -69,6 +75,9 @@ class AuthRepository {
             Result.failure(e)
         }
     }
+
+    private suspend fun HttpResponse.errorCode(): String? =
+            runCatching { body<ErrorResponse>().error }.getOrNull()
 
     /** The server's own message, or a readable fallback if the body is not an ErrorResponse. */
     private suspend fun HttpResponse.errorMessage(): String =

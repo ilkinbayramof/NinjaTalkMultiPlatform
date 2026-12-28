@@ -48,7 +48,7 @@ actual class PlatformNotificationManager(private val context: Context) {
             body: String
     ) {
         println(
-                "🔔 NOTIFICATION: Showing notification for conversation=$conversationId, title=$title, body=$body"
+                "🔔 NOTIFICATION: Showing notification for conversation=$conversationId"
         )
         
         // Increment notification count for this conversation

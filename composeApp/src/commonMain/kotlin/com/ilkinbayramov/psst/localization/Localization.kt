@@ -98,8 +98,6 @@ data class AppStrings(
     val privacyPermissionsTitle: String,
     val privacyPermissionsContent: String,
     val discoverRealYou: String,
-    val usernameOrEmail: String,
-    val usernameOrEmailPlaceholder: String,
     val passwordPlaceholder: String,
     val forgotPasswordQuestion: String,
     val dontHaveAccountText: String,
@@ -145,7 +143,32 @@ data class AppStrings(
     val boostRemaining: String,
 
     val usernamePlaceholder: String,
-    val usernameTooShort: String
+    val usernameTooShort: String,
+
+    // Report
+    val reportUser: String,
+    val reportPrompt: String,
+    val reportHarassment: String,
+    val reportSexualContent: String,
+    val reportSpam: String,
+    val reportUnderage: String,
+    val reportOther: String,
+    val reportDetailsPlaceholder: String,
+    val reportSent: String,
+    val reportFailed: String,
+
+    // Terms consent on the sign-up screen, split so the two document names can be links
+    val consentTerms: String,
+    val consentAnd: String,
+    val consentPrivacy: String,
+    val consentEnd: String,
+    val consentRequired: String,
+    val termsUrl: String,
+    val privacyUrl: String,
+
+    val birthDateInvalid: String,
+    val underageMessage: String,
+    val accountSuspended: String
 )
 
 val trStrings = AppStrings(
@@ -228,8 +251,6 @@ val trStrings = AppStrings(
     privacyPermissionsTitle = "5. Uygulama İzinleri",
     privacyPermissionsContent = "Uygulama, size yeni mesajları anında bildirebilmek için bildirim izni isteyebilir. Bu izinleri cihaz ayarlarınızdan veya uygulama içi Ayarlar bölümünden dilediğiniz zaman yönetebilirsiniz.",
     discoverRealYou = "Gerçek Seni Keşfet",
-    usernameOrEmail = "Kullanıcı Adı veya E-posta",
-    usernameOrEmailPlaceholder = "E-postanızı girin",
     passwordPlaceholder = "Şifrenizi girin",
     forgotPasswordQuestion = "Şifremi Unuttum?",
     dontHaveAccountText = "Hesabın yok mu? ",
@@ -275,6 +296,29 @@ val trStrings = AppStrings(
 
     usernamePlaceholder = "Bir kullanıcı adı seç",
     usernameTooShort = "Kullanıcı adı en az 2 karakter olmalıdır",
+
+    reportUser = "Kullanıcıyı Şikayet Et",
+    reportPrompt = "Şikayet nedenini seçin. Şikayet ettiğiniz kişiye bilgi verilmez.",
+    reportHarassment = "Hakaret veya taciz",
+    reportSexualContent = "Cinsel veya uygunsuz içerik",
+    reportSpam = "Spam veya dolandırıcılık",
+    reportUnderage = "18 yaşından küçük",
+    reportOther = "Diğer",
+    reportDetailsPlaceholder = "Ayrıntılar (isteğe bağlı)",
+    reportSent = "Şikayetiniz alındı. Teşekkürler, inceleyeceğiz.",
+    reportFailed = "Şikayet gönderilemedi. Lütfen tekrar deneyin.",
+
+    consentTerms = "Kullanım Koşulları'nı",
+    consentAnd = " ve ",
+    consentPrivacy = "Gizlilik Politikası'nı",
+    consentEnd = " okudum ve kabul ediyorum.",
+    consentRequired = "Devam etmek için koşulları kabul etmelisiniz",
+    termsUrl = "https://ilkinbayramof.github.io/NinjaTalkMultiPlatform/terms.html#tr",
+    privacyUrl = "https://ilkinbayramof.github.io/NinjaTalkMultiPlatform/privacy-policy.html#tr",
+
+    birthDateInvalid = "Geçerli bir doğum tarihi seçin",
+    underageMessage = "Psst yalnızca 18 yaş ve üzeri kişiler içindir. Bu nedenle hesap oluşturamazsınız.",
+    accountSuspended = "Hesabınız Kullanım Koşulları'nı ihlal ettiği için kapatıldı.",
 )
 
 val azStrings = AppStrings(
@@ -357,8 +401,6 @@ val azStrings = AppStrings(
     privacyPermissionsTitle = "5. Tətbiq İcazələri",
     privacyPermissionsContent = "Tətbiq sizə yeni mesajları dərhal bildirə bilmək üçün bildiriş icazəsi istəyə bilər. Bu icazələri cihazınızın tənzimləmələrindən və ya tətbiq daxili Tənzimləmələr bölməsindən istədiyiniz zaman idarə edə bilərsiniz.",
     discoverRealYou = "Əsl Özünü Kəşf Et",
-    usernameOrEmail = "İstifadəçi Adı və ya E-poçt",
-    usernameOrEmailPlaceholder = "E-poçtunuzu daxil edin",
     passwordPlaceholder = "Şifrənizi daxil edin",
     forgotPasswordQuestion = "Şifrəmi Unutdum?",
     dontHaveAccountText = "Hesabın yoxdur? ",
@@ -404,6 +446,29 @@ val azStrings = AppStrings(
 
     usernamePlaceholder = "Bir istifadəçi adı seç",
     usernameTooShort = "İstifadəçi adı ən az 2 simvol olmalıdır",
+
+    reportUser = "İstifadəçidən Şikayət Et",
+    reportPrompt = "Şikayətin səbəbini seçin. Şikayət etdiyiniz şəxsə bu barədə məlumat verilmir.",
+    reportHarassment = "Təhqir və ya təqib",
+    reportSexualContent = "Cinsi və ya uyğunsuz məzmun",
+    reportSpam = "Spam və ya dələduzluq",
+    reportUnderage = "18 yaşından kiçikdir",
+    reportOther = "Digər",
+    reportDetailsPlaceholder = "Təfərrüatlar (istəyə bağlı)",
+    reportSent = "Şikayətiniz qəbul olundu. Təşəkkürlər, yoxlayacağıq.",
+    reportFailed = "Şikayət göndərilmədi. Yenidən cəhd edin.",
+
+    consentTerms = "İstifadə Şərtlərini",
+    consentAnd = " və ",
+    consentPrivacy = "Məxfilik Siyasətini",
+    consentEnd = " oxudum və qəbul edirəm.",
+    consentRequired = "Davam etmək üçün şərtləri qəbul etməlisiniz",
+    termsUrl = "https://ilkinbayramof.github.io/NinjaTalkMultiPlatform/terms.html#az",
+    privacyUrl = "https://ilkinbayramof.github.io/NinjaTalkMultiPlatform/privacy-policy.html#az",
+
+    birthDateInvalid = "Düzgün doğum tarixi seçin",
+    underageMessage = "Psst yalnız 18 yaş və yuxarı şəxslər üçündür. Buna görə hesab yarada bilməzsiniz.",
+    accountSuspended = "Hesabınız İstifadə Şərtlərini pozduğu üçün bağlanıb.",
 )
 
 val LocalAppStrings = staticCompositionLocalOf { trStrings }

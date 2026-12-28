@@ -19,7 +19,12 @@ data class RegisterUiState(
         val passwordError: String? = null,
         val usernameError: String? = null,
         val genderError: String? = null,
-        val birthDateError: String? = null
+        val birthDateError: String? = null,
+        val termsAccepted: Boolean = false,
+        val showTermsError: Boolean = false,
+        val isBirthDateNotBelievable: Boolean = false,
+        /** Somebody under 18 tried to sign up on this device. Stays set across restarts. */
+        val isUnderage: Boolean = false
 )
 
 sealed interface RegisterUiEvent {
@@ -30,6 +35,7 @@ sealed interface RegisterUiEvent {
     data class GenderSelected(val gender: Gender) : RegisterUiEvent
     data class BirthDateSelected(val date: LocalDate) : RegisterUiEvent
     data object BirthDateClick : RegisterUiEvent
+    data class TermsAcceptedChanged(val accepted: Boolean) : RegisterUiEvent
     data object RegisterClick : RegisterUiEvent
     data object LoginClick : RegisterUiEvent
 }

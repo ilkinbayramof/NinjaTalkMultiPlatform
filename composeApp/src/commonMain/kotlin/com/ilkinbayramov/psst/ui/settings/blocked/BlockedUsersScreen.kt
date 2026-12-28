@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ilkinbayramov.psst.data.dto.User
+import com.ilkinbayramov.psst.data.dto.BlockedUser
 import com.ilkinbayramov.psst.ui.theme.*
 import com.ilkinbayramov.psst.localization.LocalAppStrings
 import kotlinx.coroutines.launch
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 fun BlockedUsersScreen(onBackClick: () -> Unit) {
     val strings = LocalAppStrings.current
     val userRepository = remember { com.ilkinbayramov.psst.data.repository.UserRepository() }
-    var blockedUsers by remember { mutableStateOf<List<User>>(emptyList()) }
+    var blockedUsers by remember { mutableStateOf<List<BlockedUser>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
 
@@ -38,9 +38,6 @@ fun BlockedUsersScreen(onBackClick: () -> Unit) {
                 .getBlockedUsers()
                 .onSuccess { users ->
                     println("DEBUG: Blocked users received: ${users.size} users")
-                    users.forEach { user ->
-                        println("DEBUG: Blocked user - id: ${user.id}, email: ${user.email}")
-                    }
                     blockedUsers = users
                     isLoading = false
                 }
@@ -100,7 +97,7 @@ fun BlockedUsersScreen(onBackClick: () -> Unit) {
                                     user = user,
                                     onUnblock = {
                                         scope.launch {
-                                            userRepository.unblockUser(user.id).onSuccess {
+                                            userRepository.unblock(user.id).onSuccess {
                                                 // Remove from list
                                                 blockedUsers =
                                                         blockedUsers.filter { it.id != user.id }
@@ -117,7 +114,7 @@ fun BlockedUsersScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun BlockedUserItem(user: User, onUnblock: () -> Unit) {
+private fun BlockedUserItem(user: BlockedUser, onUnblock: () -> Unit) {
     Surface(
             shape = RoundedCornerShape(12.dp),
             color = NinjaSurface,
@@ -130,7 +127,7 @@ private fun BlockedUserItem(user: User, onUnblock: () -> Unit) {
                     contentAlignment = Alignment.Center
             ) {
                 Text(
-                        text = user.email.first().uppercase(),
+                        text = user.displayName.take(1).uppercase(),
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold

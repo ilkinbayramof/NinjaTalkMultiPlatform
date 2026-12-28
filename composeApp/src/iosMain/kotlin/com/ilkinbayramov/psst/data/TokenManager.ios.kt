@@ -49,4 +49,12 @@ actual class TokenManager {
     actual suspend fun getLanguage(): String? {
         return userDefaults.stringForKey("app_language")
     }
+
+    actual suspend fun saveSignUpBlockedUntil(date: String) {
+        userDefaults.setObject(date, forKey = "sign_up_blocked_until")
+    }
+
+    actual suspend fun getSignUpBlockedUntil(): String? {
+        return userDefaults.stringForKey("sign_up_blocked_until")
+    }
 }

@@ -63,6 +63,9 @@ fun InboxScreen(
     val scope = rememberCoroutineScope()
     var showBottomSheet by remember { mutableStateOf(false) }
     var showBlockDialog by remember { mutableStateOf(false) }
+    var showReportDialog by remember { mutableStateOf(false) }
+    var isSendingReport by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
     var isUserBlocked by remember { mutableStateOf(false) }
     var currentUserId by remember { mutableStateOf<String?>(null) }
     val userRepository = remember { com.ilkinbayramov.psst.data.repository.UserRepository() }
@@ -79,10 +82,9 @@ fun InboxScreen(
     }
 
     // Check if user is blocked on screen load
-    LaunchedEffect(otherUserId) {
+    LaunchedEffect(conversationId) {
         userRepository.getBlockedUsers().onSuccess { blockedUsers ->
-            isUserBlocked = blockedUsers.any { it.id == otherUserId }
-            println("DEBUG: Is user $otherUserId blocked? $isUserBlocked")
+            isUserBlocked = blockedUsers.any { it.conversationId == conversationId }
         }
     }
 
@@ -101,13 +103,9 @@ fun InboxScreen(
                     TextButton(
                             onClick = {
                                 scope.launch {
-                                    println("DEBUG: Block button clicked for user: $otherUserId")
                                     userRepository
-                                            .blockUser(otherUserId)
+                                            .blockUser(otherUserId, conversationId)
                                             .onSuccess {
-                                                println(
-                                                        "DEBUG: Block successful for user: $otherUserId"
-                                                )
                                                 isUserBlocked = true
                                                 showBlockDialog = false
                                             }
@@ -129,6 +127,31 @@ fun InboxScreen(
         )
     }
 
+    if (showReportDialog) {
+        ReportUserDialog(
+                isSending = isSendingReport,
+                onSubmit = { reason, details ->
+                    scope.launch {
+                        isSendingReport = true
+                        val result =
+                                userRepository.reportUser(
+                                        otherUserId,
+                                        reason,
+                                        details,
+                                        conversationId
+                                )
+                        isSendingReport = false
+                        // Close either way: the snackbar sits behind the dialog
+                        showReportDialog = false
+                        snackbarHostState.showSnackbar(
+                                if (result.isSuccess) strings.reportSent else strings.reportFailed
+                        )
+                    }
+                },
+                onDismiss = { if (!isSendingReport) showReportDialog = false }
+        )
+    }
+
     // Auto-scroll to bottom when new messages arrive
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
@@ -139,6 +162,10 @@ fun InboxScreen(
     if (showBottomSheet) {
         ChatOptionsBottomSheet(
                 onDismiss = { showBottomSheet = false },
+                onReport = {
+                    showBottomSheet = false
+                    showReportDialog = true
+                },
                 onBlock = {
                     showBottomSheet = false
                     showBlockDialog = true
@@ -148,6 +175,7 @@ fun InboxScreen(
 
     Scaffold(
             containerColor = NinjaBackground,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
                         title = {
@@ -193,11 +221,8 @@ fun InboxScreen(
                             Button(
                                     onClick = {
                                         scope.launch {
-                                            println(
-                                                    "DEBUG: Unblock button clicked for user: $otherUserId"
-                                            )
                                             userRepository
-                                                    .unblockUser(otherUserId)
+                                                    .unblock(conversationId)
                                                     .onSuccess {
                                                         println("DEBUG: Unblock successful")
                                                         isUserBlocked = false
@@ -386,10 +411,19 @@ private fun MessageBubble(message: Message, isOwnMessage: Boolean) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChatOptionsBottomSheet(onDismiss: () -> Unit, onBlock: () -> Unit) {
+private fun ChatOptionsBottomSheet(
+        onDismiss: () -> Unit,
+        onReport: () -> Unit,
+        onBlock: () -> Unit
+) {
     val strings = LocalAppStrings.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NinjaSurface) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            // Report option
+            TextButton(onClick = onReport, modifier = Modifier.fillMaxWidth()) {
+                Text(strings.reportUser, color = Color.White, fontSize = 16.sp)
+            }
+
             // Block option
             TextButton(onClick = onBlock, modifier = Modifier.fillMaxWidth()) {
                 Text(strings.block, color = Color.Red, fontSize = 16.sp)

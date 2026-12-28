@@ -39,6 +39,9 @@ fun LoginScreen(
                 is LoginUiEffect.ShowErrorMessage -> {
                     snackbarHostState.showSnackbar(effect.message)
                 }
+                LoginUiEffect.ShowAccountSuspended -> {
+                    snackbarHostState.showSnackbar(strings.accountSuspended)
+                }
                 is LoginUiEffect.ShowSuccessMessage -> {
                     snackbarHostState.showSnackbar(effect.message)
                 }
@@ -148,8 +151,8 @@ private fun LoginScreenContent(
         Spacer(modifier = Modifier.height(28.dp))
 
         NinjaTextField(
-                label = strings.usernameOrEmail,
-                placeholder = strings.usernameOrEmailPlaceholder,
+                label = strings.email,
+                placeholder = strings.emailPlaceholder,
                 value = state.email,
                 onValueChange = onEmailChanged,
                 errorText = state.emailError,

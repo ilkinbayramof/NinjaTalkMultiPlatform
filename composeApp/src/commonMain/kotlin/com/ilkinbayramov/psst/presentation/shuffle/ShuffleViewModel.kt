@@ -79,13 +79,7 @@ class ShuffleViewModel(
                     allUsers
                 } else {
                     allUsers.filter { user ->
-                        // Filter by email (or name if we had it, currently only email in User DTO?)
-                        // Wait, User DTO has email, gender, birthDate, bio. No separate name field
-                        // yet.
-                        // We should probably derive a display name from email or add a name field
-                        // later.
-                        // For now, let's filter by email.
-                        user.email.contains(query, ignoreCase = true) ||
+                        user.displayName.contains(query, ignoreCase = true) ||
                                 (user.bio?.contains(query, ignoreCase = true) == true)
                     }
                 }
@@ -100,7 +94,7 @@ class ShuffleViewModel(
             // Check if user is premium (currentUser comes from MainRoute)
             val currentUser = uiState.value.currentUser
             println(
-                    "🔍 SHUFFLE: Applying filters - email=${currentUser?.email}, isPremium=${currentUser?.isPremium}"
+                    "🔍 SHUFFLE: Applying filters - isPremium=${currentUser?.isPremium}"
             )
 
             if (currentUser?.isPremium != true) {

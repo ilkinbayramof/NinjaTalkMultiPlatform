@@ -8,7 +8,7 @@ actual class PlatformNotificationManager {
             body: String
     ) {
         // TODO: Implement iOS notifications using UNUserNotificationCenter
-        println("iOS Notification: $title: $body")
+        println("iOS Notification shown")
     }
 
     actual fun cancelNotification(conversationId: String) {

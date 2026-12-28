@@ -67,4 +67,14 @@ actual class TokenManager {
 
         actual suspend fun getLanguage(): String? =
                 withContext(Dispatchers.IO) { sharedPreferences.getString("app_language", null) }
+
+        actual suspend fun saveSignUpBlockedUntil(date: String) =
+                withContext(Dispatchers.IO) {
+                        sharedPreferences.edit().putString("sign_up_blocked_until", date).apply()
+                }
+
+        actual suspend fun getSignUpBlockedUntil(): String? =
+                withContext(Dispatchers.IO) {
+                        sharedPreferences.getString("sign_up_blocked_until", null)
+                }
 }

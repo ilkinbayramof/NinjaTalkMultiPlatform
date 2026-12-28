@@ -4,9 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -16,11 +18,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ilkinbayramov.psst.presentation.auth.*
@@ -85,6 +93,9 @@ fun RegisterScreen(
                                 viewModel.onEvent(RegisterUiEvent.GenderSelected(it))
                         },
                         onBirthDateClick = { viewModel.onEvent(RegisterUiEvent.BirthDateClick) },
+                        onTermsAcceptedChanged = {
+                                viewModel.onEvent(RegisterUiEvent.TermsAcceptedChanged(it))
+                        },
                         onRegisterClick = { viewModel.onEvent(RegisterUiEvent.RegisterClick) },
                         onLoginClick = { viewModel.onEvent(RegisterUiEvent.LoginClick) },
                         modifier = Modifier.padding(padding)
@@ -101,6 +112,7 @@ private fun RegisterScreenContent(
         onTogglePasswordVisibility: () -> Unit,
         onGenderSelected: (Gender) -> Unit,
         onBirthDateClick: () -> Unit,
+        onTermsAcceptedChanged: (Boolean) -> Unit,
         onRegisterClick: () -> Unit,
         onLoginClick: () -> Unit,
         modifier: Modifier = Modifier
@@ -110,6 +122,7 @@ private fun RegisterScreenContent(
                 modifier =
                         modifier.fillMaxSize()
                                 .background(NinjaBackground)
+                                .verticalScroll(rememberScrollState())
                                 .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -250,21 +263,43 @@ private fun RegisterScreenContent(
                                         )
                                 }
                         }
-                        if (state.birthDateError != null) {
+                        val birthDateError =
+                                if (state.isBirthDateNotBelievable) strings.birthDateInvalid
+                                else state.birthDateError
+                        if (birthDateError != null) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                        text = state.birthDateError,
+                                        text = birthDateError,
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall
                                 )
                         }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                TermsConsent(
+                        accepted = state.termsAccepted,
+                        showError = state.showTermsError,
+                        onAcceptedChanged = onTermsAcceptedChanged
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (state.isUnderage) {
+                        Text(
+                                text = strings.underageMessage,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                }
 
                 Button(
                         onClick = onRegisterClick,
-                        enabled = !state.isLoading,
+                        enabled = !state.isLoading && !state.isUnderage,
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                         shape = RoundedCornerShape(50),
                         colors =
@@ -300,16 +335,66 @@ private fun RegisterScreenContent(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+        }
+}
 
-                Text(
-                        text = strings.footerText,
-                        style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                        color = NinjaTextSecondary,
-                                        textAlign = TextAlign.Center
-                                ),
-                        modifier = Modifier.fillMaxWidth()
+@Composable
+private fun TermsConsent(
+        accepted: Boolean,
+        showError: Boolean,
+        onAcceptedChanged: (Boolean) -> Unit
+) {
+        val strings = LocalAppStrings.current
+        val linkStyles =
+                TextLinkStyles(
+                        SpanStyle(
+                                color = NinjaPrimary,
+                                textDecoration = TextDecoration.Underline
+                        )
                 )
+        Column(modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                                checked = accepted,
+                                onCheckedChange = onAcceptedChanged,
+                                colors =
+                                        CheckboxDefaults.colors(
+                                                checkedColor = NinjaPrimary,
+                                                uncheckedColor =
+                                                        if (showError)
+                                                                MaterialTheme.colorScheme.error
+                                                        else NinjaTextSecondary
+                                        )
+                        )
+                        Text(
+                                text =
+                                        buildAnnotatedString {
+                                                withLink(
+                                                        LinkAnnotation.Url(
+                                                                strings.termsUrl,
+                                                                linkStyles
+                                                        )
+                                                ) { append(strings.consentTerms) }
+                                                append(strings.consentAnd)
+                                                withLink(
+                                                        LinkAnnotation.Url(
+                                                                strings.privacyUrl,
+                                                                linkStyles
+                                                        )
+                                                ) { append(strings.consentPrivacy) }
+                                                append(strings.consentEnd)
+                                        },
+                                color = NinjaTextSecondary,
+                                style = MaterialTheme.typography.bodyMedium
+                        )
+                }
+                if (showError) {
+                        Text(
+                                text = strings.consentRequired,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                        )
+                }
         }
 }
 

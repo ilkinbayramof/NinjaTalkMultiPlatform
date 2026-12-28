@@ -46,12 +46,13 @@ class WebSocketManager(private val baseUrl: String) {
             session?.incoming?.consumeAsFlow()?.collect { frame ->
                 if (frame is Frame.Text) {
                     val text = frame.readText()
-                    println("WS: Received: $text")
+                    println("WS: Message received")
                     try {
                         val message = Json.decodeFromString<WebSocketMessage>(text)
                         _messages.emit(message)
                     } catch (e: Exception) {
-                        println("WS: Parse error: ${e.message}")
+                        // Not e.message: it quotes the message text
+                        println("WS: Parse error: ${e::class.simpleName}")
                     }
                 }
             }
@@ -73,7 +74,6 @@ class WebSocketManager(private val baseUrl: String) {
             content = content
         )
         val json = Json.encodeToString(message)
-        println("WS: Sending: $json")
         try {
             session?.send(Frame.Text(json))
         } catch (e: Exception) {

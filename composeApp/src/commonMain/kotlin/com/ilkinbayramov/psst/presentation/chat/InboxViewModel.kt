@@ -137,7 +137,7 @@ class InboxViewModel(
                 if (content.isBlank()) return
 
                 viewModelScope.launch {
-                        println("DEBUG: Sending message via WebSocket: $content")
+                        println("DEBUG: Sending message via WebSocket")
                         _uiState.value = _uiState.value.copy(isSending = true)
 
                         try {

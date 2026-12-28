@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +35,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         var showProfileEdit by remember { mutableStateOf(false) }
         var showPasswordChange by remember { mutableStateOf(false) }
         var showBlockedUsers by remember { mutableStateOf(false) }
+        val uriHandler = LocalUriHandler.current
         var showPrivacyPolicy by remember { mutableStateOf(false) }
         var showLanguageDialog by remember { mutableStateOf(false) }
         val strings = LocalAppStrings.current
@@ -105,6 +107,11 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                                                 strings.privacyPolicy,
                                                 null,
                                                 Icons.Default.Security
+                                        ),
+                                        SettingItemData(
+                                                strings.termsOfUse,
+                                                null,
+                                                Icons.Default.Description
                                         )
                                 )
                         ),
@@ -235,6 +242,10 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                                                                         showBlockedUsers = true
                                                                 strings.privacyPolicy ->
                                                                         showPrivacyPolicy = true
+                                                                strings.termsOfUse ->
+                                                                        uriHandler.openUri(
+                                                                                strings.termsUrl
+                                                                        )
                                                                 strings.language ->
                                                                         showLanguageDialog = true
                                                         }

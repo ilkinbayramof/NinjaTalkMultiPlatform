@@ -20,6 +20,7 @@ sealed interface LoginUiEvent {
 
 sealed interface LoginUiEffect {
     data class ShowErrorMessage(val message: String) : LoginUiEffect
+    data object ShowAccountSuspended : LoginUiEffect
     data class ShowSuccessMessage(val message: String) : LoginUiEffect
     data object NavigateToHome : LoginUiEffect
     data object NavigateToRegister : LoginUiEffect

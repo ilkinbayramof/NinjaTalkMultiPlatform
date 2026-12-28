@@ -63,7 +63,7 @@ fun MainRoute(onLogout: () -> Unit = {}) {
                 userRepository.getMe(token).onSuccess { user ->
                     currentUser = user
                     println(
-                            "✅ MAIN: User refreshed - email=${user.email}, isPremium=${user.isPremium}"
+                            "✅ MAIN: User refreshed - isPremium=${user.isPremium}"
                     )
                     
                     // Send FCM token to backend after user is loaded
@@ -75,6 +75,11 @@ fun MainRoute(onLogout: () -> Unit = {}) {
                 }
             }
         }
+    }
+
+    // Signed out by the server: the account was closed or the token expired
+    LaunchedEffect(Unit) {
+        com.ilkinbayramov.psst.data.ApiClient.sessionEnded.collect { onLogout() }
     }
 
     // Load current user on init

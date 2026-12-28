@@ -11,4 +11,7 @@ expect class TokenManager() {
     suspend fun getNotificationsEnabled(): Boolean
     suspend fun saveLanguage(languageCode: String)
     suspend fun getLanguage(): String?
+    /** ISO date until which this device may not sign up, set after an under-18 birth date. */
+    suspend fun saveSignUpBlockedUntil(date: String)
+    suspend fun getSignUpBlockedUntil(): String?
 }
